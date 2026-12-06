@@ -53,7 +53,7 @@
       const a = S.answers[q.id];
       const has = !!X.answerText(a);
       const starred = S.starred.includes(q.id);
-      const card = el('article', { class: 'card qcard', tabindex: '0', role: 'button', 'aria-label': 'Open: ' + q.q, 'data-id': q.id },
+      const card = el('article', { class: 'card qcard', tabindex: '0', role: 'button', 'data-id': q.id },
         el('div', { class: 'head' }, el('span', { class: 'tag ' + q.cat, text: q.cat === 'role' ? roleName(q.role) || 'Role-specific' : catName(q.cat) }), q.star ? el('span', { class: 'star-badge', text: 'STAR' }) : null, q.custom ? el('span', { class: 'hint', text: 'yours' }) : null),
         el('h3', { text: q.q }),
         el('p', { text: q.tip }),

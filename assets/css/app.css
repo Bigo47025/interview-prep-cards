@@ -109,6 +109,9 @@ dialog::backdrop{background:#0f172a66}
   .print-only .pq small{color:#64748b}
 }
 [hidden]{display:none!important}
-.cat[aria-pressed="true"] .hint{color:#c7d2fe}
+.cat[aria-pressed="true"] .hint{color:#e0e7ff}
 .views button{white-space:nowrap}
 @media (max-width:760px){.views button{font-size:13px}.kbd-hint{display:none}}
+
+/* Layout stability: reserve the first screen so content drawn by JavaScript does not push the footer up and down (CLS). */
+main{min-height:100vh;min-height:100svh}
