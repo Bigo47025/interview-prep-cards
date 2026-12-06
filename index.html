@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Interview Prep Cards: practice questions, STAR answers, timer</title>
+  <meta name="description" content="Free interview practice: 100+ common questions by category and role, a STAR answer builder, a practice timer, shuffle, and saved answers you can print or export. No sign-up; everything stays in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Interview Prep Cards">
+  <meta property="og:description" content="100+ common interview questions, a STAR answer builder, a practice timer and saved answers. Free and private.">
+  <meta property="og:url" content="https://bigo47025.github.io/interview-prep-cards/">
+  <meta property="og:image" content="https://bigo47025.github.io/interview-prep-cards/docs/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar no-print">
+  <a class="brand" href="./"><span class="mark"><img src="assets/img/icon.svg" alt="" width="30" height="30"></span><span>Interview Prep Cards<small>Free career toolkit</small></span></a>
+  <nav class="views" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-deck" aria-controls="view-deck" aria-selected="true">Deck</button>
+    <button role="tab" id="tab-practice" aria-controls="view-practice" aria-selected="false">Practice</button>
+    <button role="tab" id="tab-answers" aria-controls="view-answers" aria-selected="false">My answers <span class="count" id="answeredCount">0</span></button>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- DECK -->
+  <section id="view-deck" class="view" role="tabpanel" aria-labelledby="tab-deck">
+    <div class="filters card no-print">
+      <div class="chips-row" id="catChips" role="group" aria-label="Category"></div>
+      <div class="filter-row">
+        <label class="field compact"><span>Role</span><select id="roleSel"></select></label>
+        <label class="field compact"><span>Show</span>
+          <select id="onlySel"><option value="all">All cards</option><option value="unanswered">Not answered yet</option><option value="answered">Answered</option><option value="starred">Starred</option></select></label>
+        <label class="field compact grow"><span>Search</span><input id="search" type="search" placeholder="e.g. deadline, customer, team"></label>
+        <div class="filter-actions">
+          <button class="btn" id="shuffleBtn" type="button" title="Shuffle the deck">⤨ Shuffle</button>
+          <button class="btn" id="addBtn" type="button">+ Add question</button>
+          <button class="btn primary" id="practiceBtn" type="button">▶ Practice these</button>
+        </div>
+      </div>
+      <div class="progress"><div class="bar"><i id="progBar"></i></div><span id="progText">0 of 0 answered</span></div>
+    </div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="view-practice" class="view" role="tabpanel" aria-labelledby="tab-practice" hidden>
+    <div class="practice-top">
+      <span id="pCounter" class="hint">Card 1 of 1</span>
+      <span class="spacer"></span>
+      <label class="field compact inline"><span>Timer</span><select id="timerLen"><option value="60">1 min</option><option value="90" selected>1.5 min</option><option value="120">2 min</option><option value="180">3 min</option></select></label>
+      <label class="toggle"><input type="checkbox" id="pShuffle"> Shuffle</label>
+    </div>
+    <div class="pcard card" id="pcard">
+      <div class="pcard-head"><span class="tag" id="pTag"></span><span class="star-badge" id="pStar" hidden>STAR</span></div>
+      <h2 id="pQuestion"></h2>
+      <p class="tipline" id="pTip"></p>
+      <div class="timer">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="ring" id="ring"/></svg>
+        <div class="time" id="timeLeft" role="timer" aria-live="off">1:30</div>
+      </div>
+      <div class="timer-btns">
+        <button class="btn primary" id="tStart" type="button">Start timer</button>
+        <button class="btn" id="tReset" type="button">Reset</button>
+      </div>
+      <details class="reveal" id="reveal"><summary>Show my answer</summary><div id="pAnswer"></div></details>
+      <div class="rate"><span class="hint">How did that go?</span>
+        <button class="btn sm" data-rate="1" type="button">Needs work</button>
+        <button class="btn sm" data-rate="2" type="button">Getting there</button>
+        <button class="btn sm" data-rate="3" type="button">Nailed it</button>
+      </div>
+      <div class="pnav">
+        <button class="btn" id="pPrev" type="button">← Previous</button>
+        <button class="btn ghost" id="pEdit" type="button">Edit answer</button>
+        <button class="btn" id="pNext" type="button">Next →</button>
+      </div>
+    </div>
+    <p class="hint center kbd-hint">Keyboard: <kbd>Space</kbd> start or pause the timer · <kbd>←</kbd> <kbd>→</kbd> previous and next · <kbd>A</kbd> show your answer</p>
+  </section>
+
+  <!-- ANSWERS -->
+  <section id="view-answers" class="view" role="tabpanel" aria-labelledby="tab-answers" hidden>
+    <div class="answers-bar card no-print">
+      <div><strong id="ansSummary">No answers yet</strong><div class="hint">Saved in this browser only. Download a copy to keep it safe.</div></div>
+      <span class="spacer"></span>
+      <button class="btn" id="dlMd" type="button">Download (.md)</button>
+      <button class="btn" id="dlJson" type="button">Backup (.json)</button>
+      <label class="btn" for="restore">Restore<input id="restore" type="file" accept="application/json,.json" class="sr-only"></label>
+      <button class="btn" id="printBtn" type="button">Print</button>
+      <button class="btn ghost danger" id="clearAll" type="button">Clear all</button>
+    </div>
+    <div id="answerList"></div>
+  </section>
+</main>
+
+<dialog id="editor" aria-labelledby="edQ">
+  <form method="dialog" class="ed">
+    <div class="ed-head"><span class="tag" id="edTag"></span><span class="spacer"></span><button class="icon-btn" value="close" aria-label="Close" title="Close">✕</button></div>
+    <h2 id="edQ"></h2>
+    <p class="tipline"><strong>What they’re looking for:</strong> <span id="edTip"></span></p>
+    <div class="mode-switch" role="group" aria-label="Answer style">
+      <label><input type="radio" name="mode" value="star"> STAR builder</label>
+      <label><input type="radio" name="mode" value="free"> Free answer</label>
+    </div>
+    <div id="starFields" class="star">
+      <label class="field"><span><b>S</b>ituation: where and when?</span><textarea id="fS" rows="2" placeholder="At my last job at a busy restaurant, we were short two cooks on a holiday weekend."></textarea></label>
+      <label class="field"><span><b>T</b>ask: what did you need to do?</span><textarea id="fT" rows="2" placeholder="I had to keep tickets moving without letting quality slip."></textarea></label>
+      <label class="field"><span><b>A</b>ction: what did <em>you</em> do?</span><textarea id="fA" rows="3" placeholder="I reorganized the line so each of us owned one station, prepped sauces in advance, and called out ticket times."></textarea></label>
+      <label class="field"><span><b>R</b>esult: what changed? Numbers help.</span><textarea id="fR" rows="2" placeholder="Ticket times stayed under 15 minutes and we had zero sent-back plates that weekend."></textarea></label>
+    </div>
+    <div id="freeField" hidden>
+      <label class="field"><span>Your answer</span><textarea id="fText" rows="7" placeholder="Jot down the key points you want to hit, or write it out in full."></textarea></label>
+    </div>
+    <div class="preview">
+      <div class="preview-h"><strong>How it sounds</strong><span class="hint" id="edTime"></span></div>
+      <p id="edPreview" class="hint">Start typing to see your answer as one story.</p>
+      <ul id="edTips" class="tips"></ul>
+    </div>
+    <div class="ed-foot">
+      <span class="hint" id="edSaved">Saves as you type</span>
+      <span class="spacer"></span>
+      <button class="btn ghost danger" id="edDelete" type="button" hidden>Delete question</button>
+      <button class="btn" id="edPractice" type="button">Practice this card</button>
+      <button class="btn primary" value="close">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="addDlg" aria-labelledby="addH">
+  <form method="dialog" class="ed" id="addForm">
+    <h2 id="addH">Add your own question</h2>
+    <label class="field"><span>Question</span><input id="addQ" required maxlength="300" placeholder="e.g. Tell me about a time you trained someone."></label>
+    <label class="field"><span>Category</span><select id="addCat"></select></label>
+    <label class="check"><input type="checkbox" id="addStar" checked> Answer with the STAR builder</label>
+    <div class="ed-foot"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok" id="addOk">Add card</button></div>
+  </form>
+</dialog>
+
+<section id="printArea" class="print-only" aria-hidden="true"></section>
+
+<footer class="family no-print">
+  <span>Free career toolkit:</span>
+  <a href="https://bigo47025.github.io/resume-builder/">Resume Builder</a><span class="sep">·</span>
+  <a href="https://bigo47025.github.io/cover-letter-builder/">Cover Letter Builder</a><span class="sep">·</span>
+  <a href="https://bigo47025.github.io/job-application-tracker/">Job Application Tracker</a><span class="sep">·</span>
+  <a href="https://bigo47025.github.io/job-finder-extension/">Job Finder Extension</a><span class="sep">·</span>
+  <a href="https://bigo47025.github.io/job-post-decoder/">Job Post Decoder</a><span class="sep">·</span>
+  <a href="https://bigo47025.github.io/interview-prep-cards/" aria-current="page">Interview Prep Cards</a><span class="sep">·</span>
+  <a href="https://github.com/Bigo47025/interview-prep-cards">Source on GitHub</a>
+  <span class="sep">·</span><span>MIT licensed, no ads, no tracking</span>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/js/questions.js"></script>
+<script src="assets/js/prep.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
